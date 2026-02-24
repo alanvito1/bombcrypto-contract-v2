@@ -4,6 +4,8 @@ pragma solidity ^0.8.20;
 import "@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/security/PausableUpgradeable.sol";
+import "@openzeppelin/contracts-upgradeable/token/ERC721/IERC721Upgradeable.sol";
+import "@openzeppelin/contracts-upgradeable/utils/introspection/IERC165Upgradeable.sol";
 import "./BHouseDetails.sol";
 import "./MarketCore.sol";
 
@@ -37,7 +39,10 @@ contract BHouseMarket is MarketCore, AccessControlUpgradeable, PausableUpgradeab
 
     bcoinContract = IERC20(bcoinCA_);
     nftContract = IERC721(nftCA_);
-    // TODO: require nftCA_ supports 721 interface???
+    require(
+      IERC165Upgradeable(nftCA_).supportsInterface(type(IERC721Upgradeable).interfaceId),
+      "BHouseMarket: nftCA_ does not support ERC721"
+    );
 
     // default configuration
     taxRate = 500;
